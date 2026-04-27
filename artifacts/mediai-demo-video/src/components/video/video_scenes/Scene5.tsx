@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import { Search, Database, Bot, User } from 'lucide-react';
+import { Search, Database, Bot, User, Brain } from 'lucide-react';
 
 export function Scene5() {
   const [phase, setPhase] = useState(0);
