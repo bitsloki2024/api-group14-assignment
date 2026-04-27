@@ -1,5 +1,4 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "ZuMAvk6FQc7V9yBsC8_AZ"
@@ -24,3 +23,21 @@ id = "bHPkSA2--GMEYJZO3qkRY"
 uri = "file://artifacts/mediai-demo-video/public/images/ai-brain.png"
 type = "image"
 title = "AI neural brain"
+
+[[outputs]]
+id = "qXGAcpONEM4tuJ5nzq_Yl"
+uri = "file://.local/outputs/Assignment-Deliverables-Complete.pdf"
+type = "pdf"
+title = "Assignment Deliverables Complete.pdf"
+
+[[outputs]]
+id = "cgu51cu81-S0OQjy6akwL"
+uri = "file://.local/outputs/Assignment-Deliverables-Complete.pptx"
+type = "slides"
+title = "Assignment Deliverables Complete.pptx"
+
+[[outputs]]
+id = "RZX0mBPCVJQkiBfJgbKis"
+uri = "file://MediAI_Project_Report_CCZG506.pptx"
+type = "slides"
+title = "MediAI Project Report — CCZG506 Assignment II"
