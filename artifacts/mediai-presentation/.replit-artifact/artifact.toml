@@ -1,0 +1,31 @@
+kind = "slides"
+previewPath = "/mediai-presentation/"
+title = "MediAI - CCZG506 Assignment II Presentation"
+version = "1.0.0"
+id = "artifacts/mediai-presentation"
+router = "path"
+
+[[integratedSkills]]
+name = "slides"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/mediai-presentation/" ]
+localPort = 25298
+
+[services.development]
+run = "pnpm --filter @workspace/mediai-presentation run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/mediai-presentation", "run", "build" ]
+publicDir = "artifacts/mediai-presentation/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25298"
+BASE_PATH = "/mediai-presentation/"

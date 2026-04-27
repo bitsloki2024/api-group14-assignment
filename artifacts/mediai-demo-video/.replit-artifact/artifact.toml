@@ -1,0 +1,31 @@
+kind = "video"
+previewPath = "/mediai-demo-video/"
+title = "MediAI Demo Video"
+version = "1.0.0"
+id = "artifacts/mediai-demo-video"
+router = "path"
+
+[[integratedSkills]]
+name = "video-js"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/mediai-demo-video/" ]
+localPort = 25919
+
+[services.development]
+run = "pnpm --filter @workspace/mediai-demo-video run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/mediai-demo-video", "run", "build" ]
+publicDir = "artifacts/mediai-demo-video/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25919"
+BASE_PATH = "/mediai-demo-video/"

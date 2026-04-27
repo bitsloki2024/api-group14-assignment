@@ -3,13 +3,19 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: MediAI Healthcare AI API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: nlp
+    description: NLP AI operations
+  - name: rag
+    description: RAG chatbot operations
+  - name: analysis
+    description: Analytics and stats
 paths:
   /healthz:
     get:
@@ -24,6 +30,180 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /nlp/summarize:
+    post:
+      operationId: summarizeText
+      tags: [nlp]
+      summary: Summarize medical text
+      description: Summarizes clinical notes, discharge summaries, or medical reports
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SummarizeRequest"
+      responses:
+        "200":
+          description: Summary result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SummarizeResponse"
+
+  /nlp/sentiment:
+    post:
+      operationId: analyzeSentiment
+      tags: [nlp]
+      summary: Analyze sentiment of patient feedback
+      description: Performs sentiment analysis on patient notes or feedback text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SentimentRequest"
+      responses:
+        "200":
+          description: Sentiment result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SentimentResponse"
+
+  /nlp/qa:
+    post:
+      operationId: answerQuestion
+      tags: [nlp]
+      summary: Medical question answering
+      description: Answers medical questions using AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QARequest"
+      responses:
+        "200":
+          description: QA result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QAResponse"
+
+  /rag/chat:
+    post:
+      operationId: ragChat
+      tags: [rag]
+      summary: RAG chatbot query
+      description: Chat with uploaded medical documents using RAG
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RagChatRequest"
+      responses:
+        "200":
+          description: Chat response with retrieved context
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RagChatResponse"
+
+  /rag/documents:
+    get:
+      operationId: listDocuments
+      tags: [rag]
+      summary: List uploaded documents
+      description: Returns list of uploaded medical documents in the knowledge base
+      responses:
+        "200":
+          description: List of documents
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentList"
+    post:
+      operationId: uploadDocument
+      tags: [rag]
+      summary: Upload a document to knowledge base
+      description: Uploads a medical document (PDF/text) for RAG retrieval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadDocumentRequest"
+      responses:
+        "201":
+          description: Document uploaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+
+  /rag/documents/{id}:
+    delete:
+      operationId: deleteDocument
+      tags: [rag]
+      summary: Delete a document from knowledge base
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Document deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResponse"
+
+  /rag/chat-history:
+    get:
+      operationId: getChatHistory
+      tags: [rag]
+      summary: Get chat history
+      description: Returns recent chat conversations
+      responses:
+        "200":
+          description: Chat history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatHistoryList"
+
+  /analysis/stats:
+    get:
+      operationId: getStats
+      tags: [analysis]
+      summary: Get usage statistics
+      description: Returns overall usage statistics and AI model performance metrics
+      responses:
+        "200":
+          description: Statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+
+  /analysis/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [analysis]
+      summary: Get recent activity feed
+      description: Returns recent AI operations performed
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityList"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +214,339 @@ components:
       required:
         - status
 
+    SummarizeRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          description: Medical text to summarize
+        type:
+          type: string
+          enum: [clinical_note, discharge_summary, lab_report, general]
+          description: Type of medical document
+      required:
+        - text
+
+    SummarizeResponse:
+      type: object
+      properties:
+        summary:
+          type: string
+        key_points:
+          type: array
+          items:
+            type: string
+        word_count_original:
+          type: integer
+        word_count_summary:
+          type: integer
+        model_used:
+          type: string
+        processing_time_ms:
+          type: integer
+      required:
+        - summary
+        - key_points
+        - word_count_original
+        - word_count_summary
+        - model_used
+        - processing_time_ms
+
+    SentimentRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          description: Text to analyze for sentiment
+        context:
+          type: string
+          enum: [patient_feedback, clinical_note, symptom_description]
+          description: Context of the text
+      required:
+        - text
+
+    SentimentResponse:
+      type: object
+      properties:
+        sentiment:
+          type: string
+          enum: [positive, negative, neutral, mixed]
+        confidence:
+          type: number
+          format: float
+        scores:
+          type: object
+          properties:
+            positive:
+              type: number
+            negative:
+              type: number
+            neutral:
+              type: number
+          required:
+            - positive
+            - negative
+            - neutral
+        emotions:
+          type: array
+          items:
+            type: object
+            properties:
+              emotion:
+                type: string
+              intensity:
+                type: number
+            required:
+              - emotion
+              - intensity
+        clinical_flags:
+          type: array
+          items:
+            type: string
+        model_used:
+          type: string
+      required:
+        - sentiment
+        - confidence
+        - scores
+        - emotions
+        - clinical_flags
+        - model_used
+
+    QARequest:
+      type: object
+      properties:
+        question:
+          type: string
+          description: Medical question to answer
+        context:
+          type: string
+          description: Optional context passage
+      required:
+        - question
+
+    QAResponse:
+      type: object
+      properties:
+        answer:
+          type: string
+        confidence:
+          type: number
+        sources:
+          type: array
+          items:
+            type: string
+        disclaimer:
+          type: string
+        model_used:
+          type: string
+        related_questions:
+          type: array
+          items:
+            type: string
+      required:
+        - answer
+        - confidence
+        - sources
+        - disclaimer
+        - model_used
+        - related_questions
+
+    RagChatRequest:
+      type: object
+      properties:
+        message:
+          type: string
+        session_id:
+          type: string
+      required:
+        - message
+
+    RagChatResponse:
+      type: object
+      properties:
+        response:
+          type: string
+        retrieved_chunks:
+          type: array
+          items:
+            type: object
+            properties:
+              text:
+                type: string
+              document_name:
+                type: string
+              relevance_score:
+                type: number
+            required:
+              - text
+              - document_name
+              - relevance_score
+        session_id:
+          type: string
+        model_used:
+          type: string
+      required:
+        - response
+        - retrieved_chunks
+        - session_id
+        - model_used
+
+    UploadDocumentRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        content:
+          type: string
+          description: Document text content
+        type:
+          type: string
+          enum: [pdf, text, clinical_guideline, research_paper, manual]
+      required:
+        - name
+        - content
+
+    Document:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+        chunk_count:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        size_chars:
+          type: integer
+      required:
+        - id
+        - name
+        - type
+        - chunk_count
+        - created_at
+        - size_chars
+
+    DocumentList:
+      type: object
+      properties:
+        documents:
+          type: array
+          items:
+            $ref: "#/components/schemas/Document"
+        total:
+          type: integer
+      required:
+        - documents
+        - total
+
+    DeleteResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        session_id:
+          type: string
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - session_id
+        - role
+        - content
+        - created_at
+
+    ChatHistoryList:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatMessage"
+        total:
+          type: integer
+      required:
+        - messages
+        - total
+
+    Stats:
+      type: object
+      properties:
+        total_summarizations:
+          type: integer
+        total_sentiment_analyses:
+          type: integer
+        total_qa_queries:
+          type: integer
+        total_rag_chats:
+          type: integer
+        total_documents:
+          type: integer
+        avg_confidence_score:
+          type: number
+        top_sentiment:
+          type: string
+        accuracy_estimate:
+          type: number
+      required:
+        - total_summarizations
+        - total_sentiment_analyses
+        - total_qa_queries
+        - total_rag_chats
+        - total_documents
+        - avg_confidence_score
+        - top_sentiment
+        - accuracy_estimate
+
+    Activity:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [summarization, sentiment, qa, rag_chat, document_upload]
+        description:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        result_preview:
+          type: string
+      required:
+        - id
+        - type
+        - description
+        - timestamp
+        - result_preview
+
+    ActivityList:
+      type: object
+      properties:
+        activities:
+          type: array
+          items:
+            $ref: "#/components/schemas/Activity"
+      required:
+        - activities

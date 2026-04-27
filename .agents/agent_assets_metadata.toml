@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "ZuMAvk6FQc7V9yBsC8_AZ"
+uri = "file://artifacts/mediai-presentation/public/hero-bg.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "5Q6x1ln-hbycX1rIyHVwM"
+uri = "file://artifacts/mediai-presentation/public/ai-brain.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "rLdacwno3M5SG7ZVkQlrG"
+uri = "file://artifacts/mediai-demo-video/public/images/problem-data.png"
+type = "image"
+title = "Unstructured medical data"
+
+[[generated]]
+id = "bHPkSA2--GMEYJZO3qkRY"
+uri = "file://artifacts/mediai-demo-video/public/images/ai-brain.png"
+type = "image"
+title = "AI neural brain"
