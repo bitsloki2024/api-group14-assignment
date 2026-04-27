@@ -32,6 +32,9 @@ node_modules
 .env.*
 !.env.example
 
+# generated files
+*.pptx
+
 # misc
 /.sass-cache
 /connect.lock
